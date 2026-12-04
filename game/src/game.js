@@ -7,7 +7,7 @@ import { createShip, updateShip, SHIP_FUEL_MAX } from './ship.js';
 import { createInput, bindKeyboard, bindButtons } from './input.js';
 import { createAudio, unlockAudio, playScanPing, playDiscoveryFanfare, playDockClunk, playWarning, playClick, playThrustTick } from './audio.js';
 import { createCamera, followCamera, renderWorld, drawMinimap } from './render.js';
-import { refreshHud, addLogEntry, showScanResult, showEndScreen, hideEndScreen, formatClock } from './hud.js';
+import { refreshHud, addLogEntry, showScanResult, showScanPending, showEndScreen, hideEndScreen, formatClock } from './hud.js';
 
 export const SCAN_RANGE = 320;
 export const SCAN_COST = 1;
@@ -28,6 +28,7 @@ export function createGameState() {
     statusText: 'Depart Meridian. Scan a world, dock, bring the charter home.',
     scanCooldown: 0,
     scanPulse: null,
+    scanPending: null, // { site, revealed, wasScanned, age, duration } while a sweep is running
     discoveryFlash: null,
     scanResultTimer: 0,
     nearSite: null,
@@ -69,8 +70,25 @@ function doScan(state, audio) {
     state.statusText = 'Scan found nothing in range. Fly closer to a world.';
     return;
   }
-  const revealed = scanValue(site);
-  const wasScanned = site.scanned;
+  // The sweep takes a beat: the ring expands, the tag ticks over the
+  // world, and only then does the result land — so a scan reads as an
+  // action with an answer, not an instant label swap.
+  state.scanPending = {
+    site,
+    revealed: scanValue(site),
+    wasScanned: site.scanned,
+    age: 0,
+    duration: 0.8,
+  };
+  showScanPending(state, site);
+  state.statusText = `Scanning ${site.name}…`;
+}
+
+function resolveScan(state, audio) {
+  const pending = state.scanPending;
+  state.scanPending = null;
+  if (!pending) return;
+  const { site, revealed, wasScanned } = pending;
   site.scanned = true;
   showScanResult(state, site, revealed);
   if (site.upgrade && !state.upgrades[site.upgrade]) {
@@ -187,6 +205,10 @@ function updateGame(state, input, audio, dt) {
   if (state.scanPulse) {
     state.scanPulse.age += dt;
     if (state.scanPulse.age >= state.scanPulse.duration) state.scanPulse = null;
+  }
+  if (state.scanPending) {
+    state.scanPending.age += dt;
+    if (state.scanPending.age >= state.scanPending.duration) resolveScan(state, audio);
   }
   if (state.discoveryFlash) {
     state.discoveryFlash.age += dt;
@@ -451,6 +473,8 @@ function restartGame(state) {
   state.camera = state.camera; // keep the camera object the loop holds
   const list = document.getElementById('log-list');
   if (list) list.innerHTML = '';
+  const scanBox = document.getElementById('scan-result');
+  if (scanBox) scanBox.classList.remove('visible', 'scanning');
   hideEndScreen();
   addLogEntry(state, 'Departed Meridian Anchorage. The charter begins.', 'info');
   state.statusText = 'Depart Meridian. Scan a world, dock, bring the charter home.';

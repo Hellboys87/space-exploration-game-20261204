@@ -169,7 +169,10 @@ function drawSite(ctx, camera, site, time, ship) {
     ctx.restore();
   }
 
-  // Name plate, always legible.
+  // Name plate, always legible — clamped inside the viewport so a world
+  // sliding in from the edge never shows a half-cut name (Sable Maw used
+  // to lose its tail off the right edge). Flips above the world if the
+  // plate would run past the bottom edge.
   ctx.save();
   ctx.font = 'bold 13px monospace';
   ctx.textAlign = 'center';
@@ -177,13 +180,17 @@ function drawSite(ctx, camera, site, time, ship) {
   ctx.fillStyle = 'rgba(4, 8, 18, 0.65)';
   const label = site.scanned ? site.name : `${site.name} — unscanned`;
   const w = ctx.measureText(label).width + 12;
-  ctx.fillRect(sx - w / 2, sy + site.r + 6, w, 19);
+  const labelX = Math.max(w / 2 + 4, Math.min(camera.w - w / 2 - 4, sx));
+  let labelTop = sy + site.r + 6;
+  if (labelTop + 44 > camera.h - 4) labelTop = sy - site.r - 44;
+  if (labelTop < 4) labelTop = 4;
+  ctx.fillRect(labelX - w / 2, labelTop, w, 19);
   ctx.fillStyle = site.scanned ? '#d7ecff' : '#9fb4c7';
-  ctx.fillText(label, sx, sy + site.r + 9);
+  ctx.fillText(label, labelX, labelTop + 3);
   if (site.scanned && site.kind !== 'station') {
     ctx.fillStyle = '#ffd27a';
     ctx.font = '12px monospace';
-    ctx.fillText(site.harvested ? 'picked over' : `${site.resource} · ${site.value * 1.5} CR`, sx, sy + site.r + 28);
+    ctx.fillText(site.harvested ? 'picked over' : `${site.resource} · ${site.value * 1.5} CR`, labelX, labelTop + 22);
   }
   ctx.restore();
 }
@@ -266,6 +273,30 @@ function drawScanPulse(ctx, camera, pulse) {
   ctx.restore();
 }
 
+function drawScanningTag(ctx, camera, pending, time) {
+  if (!pending) return;
+  const sx = pending.site.x - camera.x;
+  const sy = pending.site.y - camera.y;
+  // Animated dots so the sweep reads as work in progress, not a freeze.
+  const dots = '.'.repeat(1 + Math.floor(time * 3) % 3);
+  const text = `SCANNING ${pending.site.name.toUpperCase()}${dots}`;
+  ctx.save();
+  ctx.font = 'bold 13px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  const w = ctx.measureText(text).width + 16;
+  const tagX = Math.max(w / 2 + 4, Math.min(camera.w - w / 2 - 4, sx));
+  const tagY = sy - pending.site.r - 12;
+  ctx.fillStyle = 'rgba(4, 14, 26, 0.85)';
+  ctx.fillRect(tagX - w / 2, tagY - 19, w, 19);
+  ctx.strokeStyle = 'rgba(140, 232, 255, 0.8)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(tagX - w / 2 + 0.5, tagY - 19 + 0.5, w - 1, 19 - 1);
+  ctx.fillStyle = '#8ce8ff';
+  ctx.fillText(text, tagX, tagY - 4);
+  ctx.restore();
+}
+
 function drawDiscoveryFlash(ctx, camera, flash, time) {
   if (!flash) return;
   const alpha = Math.max(0, 1 - flash.age / flash.duration);
@@ -321,5 +352,6 @@ export function renderWorld(ctx, camera, state, time) {
   for (const site of state.sites) drawSite(ctx, camera, site, time, state.ship);
   drawShip(ctx, camera, state.ship, time);
   drawScanPulse(ctx, camera, state.scanPulse);
+  drawScanningTag(ctx, camera, state.scanPending, time);
   drawDiscoveryFlash(ctx, camera, state.discoveryFlash, time);
 }

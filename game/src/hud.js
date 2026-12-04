@@ -67,10 +67,26 @@ export function addLogEntry(state, text, kind) {
   while (list.children.length > 40) list.removeChild(list.lastChild);
 }
 
+export function showScanPending(state, site) {
+  const box = document.getElementById('scan-result');
+  if (!box) return;
+  box.innerHTML = '';
+  const title = document.createElement('div');
+  title.className = 'scan-title scanning';
+  title.textContent = `SCANNING — ${site.name.toUpperCase()}`;
+  const value = document.createElement('div');
+  value.className = 'scan-value';
+  value.textContent = 'Sweeping the spectrum… hold course.';
+  box.append(title, value);
+  box.classList.add('visible', 'scanning');
+  window.clearTimeout(state.scanResultTimer);
+}
+
 export function showScanResult(state, site, revealedValue) {
   const box = document.getElementById('scan-result');
   if (!box) return;
   box.innerHTML = '';
+  box.classList.remove('scanning');
   const title = document.createElement('div');
   title.className = 'scan-title';
   title.textContent = `SCAN — ${site.name.toUpperCase()}`;

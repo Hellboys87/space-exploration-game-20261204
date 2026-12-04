@@ -118,6 +118,10 @@ body {
   transition: opacity 0.25s;
 }
 #scan-result.visible { opacity: 1; }
+#scan-result.scanning { border-color: #ffd27a; }
+.scan-title { color: #8ce8ff; font-weight: bold; letter-spacing: 1px; font-size: 14px; }
+.scan-title.scanning { color: #ffd27a; animation: scanblink 0.45s steps(2) infinite; }
+@keyframes scanblink { 50% { opacity: 0.35; } }
 .scan-title { color: #8ce8ff; font-weight: bold; letter-spacing: 1px; font-size: 14px; }
 .scan-value { color: #ffd27a; margin-top: 4px; font-size: 13px; }
 .scan-hint { color: #a8cbe8; margin-top: 4px; font-size: 12px; line-height: 1.5; }
