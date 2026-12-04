@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starlight Charter — Voyage of the Kestrel</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="console">
+  <header id="topbar">
+    <div id="title-block">
+      <h1>STARLIGHT CHARTER</h1>
+      <span id="subtitle">Voyage of the Kestrel · Meridian Survey Guild</span>
+    </div>
+    <div class="hud-cell"><span class="hud-label">CREDITS</span><span id="hud-credits" class="hud-value">0 CR</span></div>
+    <div class="hud-cell"><span class="hud-label">CARGO</span><span id="hud-cargo" class="hud-value small">He-3 0 · Xeno 0 · Alloy 0</span></div>
+    <div class="hud-cell"><span class="hud-label">FUEL</span><span id="hud-fuel" class="hud-value">100 / 100 FUEL</span><div id="fuel-track"><div id="hud-fuel-bar"></div></div></div>
+    <div class="hud-cell"><span class="hud-label">MISSION CLOCK</span><span id="hud-clock" class="hud-value">08:00</span></div>
+  </header>
+
+  <div id="target-bar"><span id="hud-target">CHARTER 0 CR / 3,000 CR · SITES 0/9</span><span id="hud-status">Depart Meridian. Scan a world, dock, bring the charter home.</span></div>
+
+  <main id="stage">
+    <div id="canvas-wrap">
+      <canvas id="game-canvas" width="1280" height="800"></canvas>
+      <div id="scan-result"></div>
+      <div id="end-overlay">
+        <div id="end-panel">
+          <h2 id="end-title">CHARTER COMPLETE</h2>
+          <p id="end-detail"></p>
+          <p id="end-stats"></p>
+          <button id="btn-restart" type="button">FLY AGAIN (R)</button>
+        </div>
+      </div>
+    </div>
+    <aside id="side-panel">
+      <section id="map-box">
+        <h2>STAR MAP</h2>
+        <canvas id="minimap" width="220" height="152"></canvas>
+        <p class="side-note">Gold dots: worlds · Blue: stations · White: the Kestrel</p>
+      </section>
+      <section id="log-box">
+        <h2>CAPTAIN'S LOG</h2>
+        <ul id="log-list"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer id="controls">
+    <button id="btn-scan" type="button">SCAN (E)</button>
+    <button id="btn-dock" type="button">DOCK / HARVEST (F)</button>
+    <button id="btn-brake" type="button">BRAKE (SPACE)</button>
+    <button id="btn-mute" type="button">SOUND ON</button>
+    <span id="help">Fly: WASD / arrows · Click a world to autopilot · E scan · F dock · Space brake · P pause · R restart</span>
+  </footer>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

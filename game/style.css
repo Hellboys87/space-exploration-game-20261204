@@ -1,0 +1,165 @@
+/* Starlight Charter — the in-world console: deep-space panels, amber accents,
+   monospace readouts. The whole page is the ship's bridge, not a web form. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #02040a; }
+body {
+  font-family: "Courier New", ui-monospace, monospace;
+  color: #d7ecff;
+  min-height: 100vh;
+}
+#console {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 10px 14px 14px;
+}
+#topbar {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  border: 1px solid #2a4a66;
+  background: linear-gradient(180deg, #0a1626, #060d1a);
+  padding: 10px 14px;
+}
+#title-block { flex: 1 1 auto; min-width: 220px; }
+#title-block h1 {
+  font-size: 26px;
+  letter-spacing: 4px;
+  color: #ffd27a;
+  line-height: 1.1;
+}
+#subtitle { font-size: 12px; color: #8fb8d8; letter-spacing: 1px; }
+.hud-cell {
+  border-left: 1px solid #2a4a66;
+  padding-left: 12px;
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hud-label { font-size: 11px; letter-spacing: 2px; color: #7fa8c9; }
+.hud-value { font-size: 20px; font-weight: bold; color: #ffffff; }
+.hud-value.small { font-size: 14px; line-height: 1.5; }
+.hud-value.low { color: #ff6b5e; }
+#fuel-track {
+  height: 6px;
+  background: #12283e;
+  margin-top: 4px;
+  width: 150px;
+}
+#hud-fuel-bar { height: 100%; width: 100%; background: #ffb347; }
+#target-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid #2a4a66;
+  border-top: none;
+  background: #081222;
+  padding: 7px 14px;
+  font-size: 13px;
+}
+#hud-target { color: #ffd27a; font-weight: bold; }
+#hud-status { color: #a8cbe8; text-align: right; }
+#stage { display: flex; gap: 10px; margin-top: 10px; }
+#canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  border: 1px solid #2a4a66;
+  background: #04060f;
+  min-width: 0;
+}
+#game-canvas { display: block; width: 100%; height: auto; }
+#side-panel {
+  flex: 0 0 248px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#map-box, #log-box {
+  border: 1px solid #2a4a66;
+  background: #081222;
+  padding: 10px;
+}
+#map-box h2, #log-box h2 {
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #ffd27a;
+  margin-bottom: 8px;
+}
+#minimap { display: block; width: 100%; height: auto; }
+.side-note { font-size: 11px; color: #7fa8c9; margin-top: 6px; line-height: 1.5; }
+#log-box { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 200px; }
+#log-list {
+  list-style: none;
+  overflow-y: auto;
+  max-height: 560px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+#log-list li {
+  padding: 6px 4px;
+  border-bottom: 1px solid #14273d;
+  color: #cfe4ff;
+}
+#log-list li.log-scan { color: #8ce8ff; }
+#log-list li.log-harvest { color: #b8f0a0; }
+#log-list li.log-discovery { color: #ffd27a; font-weight: bold; }
+#log-list li.log-warn { color: #ff9a8a; }
+.log-time { color: #7fa8c9; }
+#scan-result {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  width: 340px;
+  border: 1px solid #4db8e8;
+  background: rgba(4, 14, 26, 0.92);
+  padding: 10px 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+#scan-result.visible { opacity: 1; }
+.scan-title { color: #8ce8ff; font-weight: bold; letter-spacing: 1px; font-size: 14px; }
+.scan-value { color: #ffd27a; margin-top: 4px; font-size: 13px; }
+.scan-hint { color: #a8cbe8; margin-top: 4px; font-size: 12px; line-height: 1.5; }
+#end-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 4, 10, 0.72);
+}
+#end-overlay.visible { display: flex; }
+#end-panel {
+  border: 1px solid #ffd27a;
+  background: #0a1626;
+  padding: 28px 36px;
+  text-align: center;
+  max-width: 520px;
+}
+#end-panel h2 { color: #ffd27a; letter-spacing: 3px; font-size: 26px; }
+#end-panel p { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #cfe4ff; }
+#controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  border: 1px solid #2a4a66;
+  background: #081222;
+  padding: 10px 12px;
+}
+#controls button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #081222;
+  background: #ffd27a;
+  border: 1px solid #ffd27a;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+#controls button:hover { background: #ffe1a0; }
+#controls button:disabled { background: #3a4a5a; border-color: #3a4a5a; color: #9fb4c7; cursor: default; }
+#controls button#btn-mute { background: #0a1626; color: #8ce8ff; border-color: #4db8e8; }
+#help { font-size: 12px; color: #7fa8c9; margin-left: 8px; line-height: 1.5; }
